@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ttube — Distraction-Free Study Tube</title>
+  <!-- Google Identity Services -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b21;
+      --surface-hover: #22262f;
+      --border: #2a2f3a;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      cursor: pointer;
+    }
+
+    .brand span {
+      background: var(--accent);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 1.1rem;
+    }
+
+    .search-bar {
+      display: flex;
+      flex: 1;
+      max-width: 560px;
+      min-width: 240px;
+    }
+
+    .search-bar input {
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: 999px 0 0 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-bar input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-bar button {
+      padding: 10px 20px;
+      border-radius: 0 999px 999px 0;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .search-bar button:hover {
+      background: var(--accent-hover);
+    }
+
+    .user-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .user-badge img {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+    }
+
+    .btn-logout {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .btn-logout:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* Main Layout */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 20px;
+    }
+
+    /* Login Screen */
+    #login-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 75vh;
+      gap: 20px;
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 40px 32px;
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+    }
+
+    .login-card h1 {
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+    }
+
+    .login-card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    .btn-google {
+      width: 100%;
+      padding: 12px 20px;
+      background: #ffffff;
+      color: #111827;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: opacity 0.2s;
+    }
+
+    .btn-google:hover {
+      opacity: 0.9;
+    }
+
+    /* Dashboard Focus Card (Replaces Home Feed) */
+    #dashboard-focus {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .focus-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      max-width: 720px;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .focus-visual {
+      width: 100%;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      padding: 36px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .focus-visual svg {
+      max-width: 460px;
+      width: 100%;
+      height: auto;
+    }
+
+    .focus-caption {
+      padding: 24px;
+    }
+
+    .focus-caption h2 {
+      font-size: 1.35rem;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .focus-caption p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    /* Video Player View (No Related Videos) */
+    #player-section {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .player-meta {
+      background: var(--surface);
+      padding: 18px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .player-meta h2 {
+      font-size: 1.2rem;
+      margin-bottom: 6px;
+    }
+
+    .player-meta p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .btn-back {
+      background: var(--surface-hover);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    /* Search Results Grid */
+    #results-section {
+      display: none;
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .video-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .video-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .thumb-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+
+    .thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .duration-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.85);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-channel {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .status-msg {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 12px 14px;
+      }
+      .search-bar {
+        order: 3;
+        max-width: 100%;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header (Visible after login) -->
+  <header id="app-header" class="hidden">
+    <div class="brand" onclick="resetToDashboard()">
+      <span>T</span> Ttube
+    </div>
+
+    <form class="search-bar" onsubmit="handleSearch(event)">
+      <input
+        type="text"
+        id="search-input"
+        placeholder="Search lectures, pharmacology, mechanisms..."
+        required
+      />
+      <button type="submit">Search</button>
+    </form>
+
+    <div class="user-controls">
+      <div class="user-badge" id="user-info"></div>
+      <button class="btn-logout" onclick="signOut()">Sign Out</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Google Login Gate -->
+    <section id="login-screen">
+      <div class="login-card">
+        <h1>Welcome to Ttube</h1>
+        <p>
+          Intentional video learning for B.Pharm students.<br />
+          No homepage feed. No Shorts. No algorithmic rabbit holes.
+        </p>
+        <button class="btn-google" onclick="signInWithGoogle()">
+          <svg width="20" height="20" viewBox="0 0 48 48">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          Sign in with Google
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. Distraction-Free Dashboard (Time Management Focus) -->
+    <section id="dashboard-focus" class="hidden">
+      <div class="focus-banner">
+        <div class="focus-visual">
+          <!-- Custom SVG Graphic on Time Value in Student Life -->
+          <svg viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="10" width="480" height="200" rx="14" fill="#111827" stroke="#3b82f6" stroke-width="2"/>
+            <!-- Hourglass Icon -->
+            <path d="M95 55 H155 L130 110 L155 165 H95 L120 110 Z" fill="none" stroke="#60a5fa" stroke-width="4" stroke-linejoin="round"/>
+            <polygon points="105,65 145,65 125,102" fill="#3b82f6" opacity="0.7"/>
+            <polygon points="125,125 103,158 147,158" fill="#60a5fa"/>
+            <!-- Text Content -->
+            <text x="185" y="78" fill="#93c5fd" font-size="13" font-weight="700" letter-spacing="1.5">STUDENT FOCUS PROTOCOL</text>
+            <text x="185" y="108" fill="#ffffff" font-size="21" font-weight="800">Every Hour Invested Today</text>
+            <text x="185" y="134" fill="#ffffff" font-size="21" font-weight="800">Shapes Your Future.</text>
+            <text x="185" y="164" fill="#9ca3af" font-size="13">No feeds. No Shorts. Search only what you need to learn.</text>
+          </svg>
+        </div>
+        <div class="focus-caption">
+          <h2>Your Feed is Intentionally Empty</h2>
+          <p>
+            Time in your B.Pharm years is non-renewable. Use the search bar above to find the exact lecture, reaction mechanism, or pharmacology concept you came for—then close the tab and get back to work.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Distraction-Free Video Player (Zero Related Videos Sidebar) -->
+    <section id="player-section">
+      <div class="video-wrapper">
+        <iframe
+          id="yt-player"
+          src=""
+          title="Ttube Video Player"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <div class="player-meta">
+        <div>
+          <h2 id="player-title">Video Title</h2>
+          <p id="player-channel">Channel Name</p>
+        </div>
+        <button class="btn-back" onclick="closePlayer()">← Back to Search Results</button>
+      </div>
+    </section>
+
+    <!-- 3 & 5. Search Results (Shorts Filtered Out) -->
+    <section id="results-section">
+      <div class="results-header">
+        <span id="results-count">Showing full-length videos (Shorts blocked)</span>
+      </div>
+      <div id="status-box" class="status-msg hidden"></div>
+      <div class="video-grid" id="video-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // REPLACE THIS WITH YOUR GOOGLE CLOUD OAUTH 2.0 CLIENT ID
+    // =========================================================================
+    const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
+    const SCOPES = "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/userinfo.profile";
+
+    let tokenClient;
+    let accessToken = null;
+
+    // Initialize Google OAuth2 Token Client
+    window.onload = function () {
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: SCOPES,
+        callback: async (tokenResponse) => {
+          if (tokenResponse && tokenResponse.access_token) {
+            accessToken = tokenResponse.access_token;
+            sessionStorage.setItem("ttube_token", accessToken);
+            await loadUserProfile();
+            showApp();
+          }
+        },
+      });
+
+      // Restore session if already signed in during this browser session
+      const savedToken = sessionStorage.getItem("ttube_token");
+      if (savedToken) {
+        accessToken = savedToken;
+        loadUserProfile().then(showApp).catch(signOut);
+      }
+    };
+
+    function signInWithGoogle() {
+      if (GOOGLE_CLIENT_ID.startsWith("YOUR_GOOGLE")) {
+        alert("Please insert your Google OAuth Client ID in index.html first!");
+        return;
+      }
+      tokenClient.requestAccessToken({ prompt: "consent" });
+    }
+
+    function signOut() {
+      accessToken = null;
+      sessionStorage.removeItem("ttube_token");
+      document.getElementById("yt-player").src = "";
+      document.getElementById("app-header").classList.add("hidden");
+      document.getElementById("dashboard-focus").classList.add("hidden");
+      document.getElementById("results-section").style.display = "none";
+      document.getElementById("player-section").style.display = "none";
+      document.getElementById("login-screen").classList.remove("hidden");
+    }
+
+    async function loadUserProfile() {
+      const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (!res.ok) throw new Error("Token expired");
+      const profile = await res.json();
+      document.getElementById("user-info").innerHTML = `
+        <img src="${profile.picture}" alt="Profile" />
+        <span>${profile.given_name || profile.name}</span>
+      `;
+    }
+
+    function showApp() {
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("app-header").classList.remove("hidden");
+      resetToDashboard();
+    }
+
+    function resetToDashboard() {
+      document.getElementById("yt-player").src = "";
+      document.getElementById("player-section").style.display = "none";
+      document.getElementById("results-section").style.display = "none";
+      document.getElementById("dashboard-focus").classList.remove("hidden");
+      document.getElementById("search-input").value = "";
+    }
+
+    // Search YouTube using the user's Google account token & block all Shorts
+    async function handleSearch(e) {
+      e.preventDefault();
+      const query = document.getElementById("search-input").value.trim();
+      if (!query || !accessToken) return;
+
+      document.getElementById("dashboard-focus").classList.add("hidden");
+      document.getElementById("player-section").style.display = "none";
+      document.getElementById("yt-player").src = "";
+      document.getElementById("results-section").style.display = "block";
+
+      const grid = document.getElementById("video-grid");
+      const statusBox = document.getElementById("status-box");
+      grid.innerHTML = "";
+      statusBox.textContent = "Searching YouTube (filtering out Shorts)...";
+      statusBox.classList.remove("hidden");
+
+      try {
+        // Step 1: Search videos (append -shorts to bias away from Shorts)
+        const searchUrl = new URL("https://www.googleapis.com/youtube/v3/search");
+        searchUrl.searchParams.set("part", "snippet");
+        searchUrl.searchParams.set("q", `${query} -shorts`);
+        searchUrl.searchParams.set("type", "video");
+        searchUrl.searchParams.set("maxResults", "25");
+
+        const searchRes = await fetch(searchUrl, {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+
+        if (searchRes.status === 401) {
+          signOut();
+          return;
+        }
+
+        const searchData = await searchRes.json();
+        const videoIds = (searchData.items || []).map((item) => item.id.videoId).filter(Boolean);
+
+        if (videoIds.length === 0) {
+          statusBox.textContent = "No videos found. Try another search term.";
+          return;
+        }
+
+        // Step 2: Fetch video durations to strictly eliminate any video <= 60 seconds (Shorts)
+        const detailsUrl = new URL("https://www.googleapis.com/youtube/v3/videos");
+        detailsUrl.searchParams.set("part", "snippet,contentDetails");
+        detailsUrl.searchParams.set("id", videoIds.join(","));
+
+        const detailsRes = await fetch(detailsUrl, {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        const detailsData = await detailsRes.json();
+
+        const validVideos = (detailsData.items || []).filter((video) => {
+          const seconds = parseISODuration(video.contentDetails.duration);
+          const titleLower = video.snippet.title.toLowerCase();
+          // Strictly block videos <= 61 seconds or explicitly tagged #shorts
+          return seconds > 61 && !titleLower.includes("#shorts");
+        });
+
+        statusBox.classList.add("hidden");
+
+        if (validVideos.length === 0) {
+          statusBox.textContent = "Only Shorts matched this query, and all Shorts are blocked.";
+          statusBox.classList.remove("hidden");
+          return;
+        }
+
+        document.getElementById("results-count").textContent =
+          `Showing ${validVideos.length} full-length videos (Shorts removed)`;
+
+        validVideos.forEach((video) => {
+          const durationText = formatDuration(parseISODuration(video.contentDetails.duration));
+          const card = document.createElement("div");
+          card.className = "video-card";
+          card.onclick = () => playVideo(video.id, video.snippet.title, video.snippet.channelTitle);
+
+          card.innerHTML = `
+            <div class="thumb-box">
+              <img src="${video.snippet.thumbnails.high?.url || video.snippet.thumbnails.medium.url}" alt="Thumbnail" loading="lazy" />
+              <span class="duration-badge">${durationText}</span>
+            </div>
+            <div class="card-body">
+              <div class="card-title">${escapeHtml(video.snippet.title)}</div>
+              <div class="card-channel">${escapeHtml(video.snippet.channelTitle)}</div>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      } catch (err) {
+        statusBo
